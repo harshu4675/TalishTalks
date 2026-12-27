@@ -1,23 +1,9 @@
-/**
- * PasswordField - a password input with a visibility toggle and an optional
- * strength meter.
- */
-
 import { useMemo, useState } from "react";
 import { FiEye, FiEyeOff, FiLock } from "react-icons/fi";
 
 import { evaluatePassword } from "../../../core/auth/validation.js";
 import { Field, Input } from "../../../shared/components/Field.jsx";
 
-/**
- * @param {object} props
- * @param {string} props.label
- * @param {string} props.value
- * @param {(event: import('react').ChangeEvent<HTMLInputElement>) => void} props.onChange
- * @param {string} [props.error]
- * @param {boolean} [props.showStrength] Render the strength meter.
- * @param {string} [props.autoComplete]
- */
 export default function PasswordField({
   label = "Password",
   value,
@@ -81,7 +67,7 @@ export default function PasswordField({
               <span className="auth-strength__label">
                 Password strength: {strength.label}
                 {strength.requirements.some((item) => !item.met)
-                  ? ` - needs ${strength.requirements
+                  ?` - needs ${strength.requirements
                       .filter((item) => !item.met)
                       .map((item) => item.label.toLowerCase())
                       .join(", ")}`

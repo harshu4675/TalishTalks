@@ -53,7 +53,6 @@ const getChats = async (req, res) => {
   res.json({ success: true, count: visible.length, chats: visible });
 };
 
-// Serialize pair creation within this server process; the existing schema remains unchanged.
 const creationLocks = new Map();
 const createChat = async (req, res) => {
   const { friendId } = req.body;
@@ -78,7 +77,6 @@ const createChat = async (req, res) => {
   } finally { creationLocks.delete(key); release(); }
 };
 
-// Clearing history is personal. It never deletes the other participant's messages or shared media.
 const clearHistory = async (req, res, hideChat) => {
   const chat = await authorizedChat(req, res);
   if (!chat) return;
@@ -130,7 +128,6 @@ const lockChat = async (req, res) => {
     await User.updateOne({ _id: user._id }, { $addToSet: { lockedChats: chat._id } });
   } else {
     const hash = await bcrypt.hash(pin, 10);
-    // Compare-and-set prevents simultaneous first locks from choosing different PINs.
     const initialized = await User.findOneAndUpdate({ _id: user._id, chatLockPin: "" }, { $set: { chatLockPin: hash }, $addToSet: { lockedChats: chat._id } });
     if (!initialized) {
       if (!(await bcrypt.compare(pin, user.chatLockPin))) return fail(res, 401, "A chat lock was just created. Use its existing PIN.");
@@ -160,7 +157,7 @@ const toggleFlag = (field, flag, label) => async (req, res) => {
   const enabled = !user[field].some((id) => id.equals(chat._id));
   if (enabled && field === "pinnedChats" && user[field].length >= 3) return fail(res, 400, "You can only pin up to 3 chats. Unpin one first.");
   await User.updateOne({ _id: user._id }, enabled ? { $addToSet: { [field]: chat._id } } : { $pull: { [field]: chat._id } });
-  res.json({ success: true, message: `Chat ${enabled ? label[0] : label[1]}`, [flag]: enabled });
+  res.json({ success: true, message:`Chat ${enabled ? label[0] : label[1]}`, [flag]: enabled });
 };
 
 const handlers = {

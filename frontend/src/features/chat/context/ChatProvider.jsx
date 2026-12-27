@@ -1,12 +1,3 @@
-/**
- * Chat state management.
- *
- * This provider owns the conversation list and the message history for the
- * open conversation. It is the only place that talks to the chat/message
- * endpoints or reacts to the realtime events that describe them, so the
- * feature components stay declarative.
- */
-
 import { useCallback, useEffect, useMemo, useReducer, useRef } from "react";
 
 import { chatApi, messageApi } from "../../../core/api/endpoints.js";
@@ -17,16 +8,6 @@ import { createClientId } from "../../../core/utils/id.js";
 import { ChatContext } from "./chatContext.js";
 import { useToast } from "../../../shared/components/useToast.js";
 
-/* =============================================================== reducer === */
-
-/**
- * @param {object} state
- * @param {object[]} state.chats The conversation list.
- * @param {Record<string, object>} state.threads Message history keyed by chat id.
- * @param {Record<string, string>} state.typing Chat id -> user id currently typing.
- * @param {boolean} state.loading Whether the conversation list is loading.
- * @param {string|null} state.error A list-level error message.
- */
 const initialState = {
   chats: [],
   threads: {},
@@ -35,7 +16,6 @@ const initialState = {
   error: null,
 };
 
-/** Replace a chat in the list, or insert it if it is new. */
 const upsertChat = (chats, chat) => {
   const index = chats.findIndex((entry) => entry._id === chat._id);
   if (index === -1) return [...chats, chat];
@@ -44,7 +24,12 @@ const upsertChat = (chats, chat) => {
   return next;
 };
 
-/** Insert or replace a message inside a thread, keeping chronological order. */
+const compareMessages = (a, b) => {
+  const delta = new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+  if (delta !== 0) return delta;
+  return String(a.clientId || a._id).localeCompare(String(b.clientId || b._id));
+};
+
 const upsertMessage = (thread, message) => {
   const items = thread?.items ?? [];
   const byId = items.findIndex((entry) => entry._id === message._id);
@@ -56,30 +41,23 @@ const upsertMessage = (thread, message) => {
   if (byId !== -1) {
     const next = items.slice();
     next[byId] = { ...next[byId], ...message };
-    return { ...thread, items: next };
+    return { ...thread, items: next.sort(compareMessages) };
   }
 
   if (byClientId !== -1) {
     const next = items.slice();
     next[byClientId] = { ...next[byClientId], ...message, _id: message._id };
-    return { ...thread, items: next };
+    return { ...thread, items: next.sort(compareMessages) };
   }
 
-  const next = [...items, message].sort((a, b) => {
-    const delta = new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
-    if (delta !== 0) return delta;
-    return String(a._id).localeCompare(String(b._id));
-  });
-  return { ...thread, items: next };
+  return { ...thread, items: [...items, message].sort(compareMessages) };
 };
 
-/** Remove a message from a thread. */
 const removeMessage = (thread, messageId) => {
   const items = (thread?.items ?? []).filter((entry) => entry._id !== messageId);
   return { ...thread, items };
 };
 
-/** Remove several messages from a thread. */
 const removeMessages = (thread, messageIds = []) => {
   const ids = new Set(messageIds.map(String));
   const items = (thread?.items ?? []).filter((entry) => !ids.has(String(entry._id)));
@@ -140,11 +118,16 @@ function chatReducer(state, action) {
       const existing = state.threads[action.chatId]?.items ?? [];
       const merged = new Map();
       [...existing, ...action.messages].forEach((message) => merged.set(message._id, message));
-      const items = [...merged.values()].sort((a, b) => {
-        const delta = new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
-        if (delta !== 0) return delta;
-        return String(a._id).localeCompare(String(b._id));
-      });
+      const serverClientIds = new Set(
+        action.messages.map((message) => message.clientId).filter(Boolean),
+      );
+      const items = [...merged.values()]
+        .filter(
+          (message) =>
+            !String(message._id).startsWith("pending-") ||
+            !serverClientIds.has(message.clientId),
+        )
+        .sort(compareMessages);
       return {
         ...state,
         threads: {
@@ -246,11 +229,6 @@ function chatReducer(state, action) {
   }
 }
 
-/* ============================================================== provider === */
-
-/**
- * Provide the conversation list, message history and chat actions.
- */
 export function ChatProvider({ children }) {
   const { user } = useAuth();
   const { subscribe, isOnline } = useRealtime();
@@ -263,13 +241,10 @@ export function ChatProvider({ children }) {
 
   const viewerId = user?._id;
 
-  // Keep a ref of the conversation list so realtime handlers can read the
-  // latest unread counts without re-subscribing on every change.
   useEffect(() => {
     chatsRef.current = state.chats;
   }, [state.chats]);
 
-  /* ------------------------------------------------------ conversation list */
   const loadChats = useCallback(async () => {
     dispatch({ type: "chats/loading" });
     try {
@@ -285,7 +260,6 @@ export function ChatProvider({ children }) {
     loadChats();
   }, [viewerId, loadChats]);
 
-  /* ----------------------------------------------------------- message load */
   const loadMessages = useCallback(
     async (chatId, { page = 1 } = {}) => {
       if (!chatId) return;
@@ -309,7 +283,6 @@ export function ChatProvider({ children }) {
     [toast],
   );
 
-  /* --------------------------------------------------------- open a chat */
   const openChat = useCallback(
     async (chatId) => {
       if (!chatId) return;
@@ -317,8 +290,6 @@ export function ChatProvider({ children }) {
       await joinRoom(chatId);
       await loadMessages(chatId, { page: 1 });
 
-      // Only ask the server to mark messages as read when there is something
-      // unread - an unnecessary round trip on every conversation open.
       const chat = chatsRef.current.find((entry) => entry._id === chatId);
       if ((chat?.unreadCount ?? 0) > 0 || chat?.isMarkedUnread) {
         try {
@@ -329,21 +300,24 @@ export function ChatProvider({ children }) {
             patch: { unreadCount: 0, isMarkedUnread: false },
           });
         } catch {
-          /* marking seen is best effort */
+          return;
         }
       }
     },
     [loadMessages],
   );
 
-  /** Close the active chat and leave its room. */
   const closeChat = useCallback(() => {
     const chatId = activeChatIdRef.current;
-    if (chatId) leaveRoom(chatId);
+    if (chatId) {
+      leaveRoom(chatId);
+      messageApi.leaveCleanup(chatId).catch(() => {
+        return undefined;
+      });
+    }
     activeChatIdRef.current = null;
   }, []);
 
-  /* ------------------------------------------------------------- send text */
   const sendMessage = useCallback(
     async (chatId, content, { replyTo = null } = {}) => {
       const trimmed = (content || "").trim();
@@ -351,7 +325,7 @@ export function ChatProvider({ children }) {
 
       const clientId = createClientId();
       const optimistic = {
-        _id: `pending-${clientId}`,
+        _id:`pending-${clientId}`,
         clientId,
         chat: chatId,
         sender: { _id: viewerId, fullName: user?.fullName, username: user?.username, avatar: user?.avatar },
@@ -391,7 +365,6 @@ export function ChatProvider({ children }) {
     [viewerId, user, toast],
   );
 
-  /* ------------------------------------------------------------ send media */
   const sendMedia = useCallback(
     async (chatId, file, { replyTo = null } = {}) => {
       if (!file || !chatId) return null;
@@ -400,7 +373,7 @@ export function ChatProvider({ children }) {
       const previewUrl = typeof URL !== "undefined" ? URL.createObjectURL(file) : "";
 
       const optimistic = {
-        _id: `pending-${clientId}`,
+        _id:`pending-${clientId}`,
         clientId,
         chat: chatId,
         sender: { _id: viewerId, fullName: user?.fullName, username: user?.username, avatar: user?.avatar },
@@ -436,7 +409,6 @@ export function ChatProvider({ children }) {
     [viewerId, user, toast],
   );
 
-  /* ------------------------------------------------------------ edit/delete */
   const editMessage = useCallback(
     async (chatId, messageId, content) => {
       const data = await messageApi.edit(messageId, content);
@@ -456,7 +428,6 @@ export function ChatProvider({ children }) {
     [],
   );
 
-  /* ------------------------------------------------------------ chat flags */
   const togglePin = useCallback(
     async (chatId) => {
       const data = await chatApi.pin(chatId);
@@ -515,7 +486,6 @@ export function ChatProvider({ children }) {
     [],
   );
 
-  /** Create (or reuse) the conversation with a friend. */
   const startChatWith = useCallback(
     async (friendId) => {
       const data = await chatApi.create(friendId);
@@ -525,18 +495,16 @@ export function ChatProvider({ children }) {
     [],
   );
 
-  /* --------------------------------------------------------------- typing */
   const notifyTyping = useCallback((chatId, isTyping) => {
     const socket = getSocket();
     if (!socket || !socket.connected) return;
     try {
       socket.emit(isTyping ? "typing_start" : "typing_stop", { chatId });
     } catch {
-      /* typing hints are best effort */
+      return;
     }
   }, []);
 
-  /* ---------------------------------------------------- realtime reactions */
   useEffect(() => {
     const unsubscribes = [];
     const timers = typingTimers.current;
@@ -558,13 +526,56 @@ export function ChatProvider({ children }) {
       }),
     );
 
+    const showIncomingNotification = ({ chatId, message }) => {
+      if (!message || typeof Notification === "undefined" || Notification.permission !== "granted") return;
+      if (document.visibilityState !== "visible") return;
+      if (String(message.sender?._id || message.sender) === String(viewerId)) return;
+      const chat = chatsRef.current.find((entry) => entry._id === chatId);
+      if (chat?.isMuted) return;
+      const body =
+        message.messageType === "image"
+          ? "Sent a photo"
+          : message.messageType === "video"
+            ? "Sent a video"
+            : (message.content || "You have a new message").slice(0, 120);
+      const options = {
+        body,
+        icon: "/pwa-192x192.png",
+        badge: "/pwa-192x192.png",
+        tag:`chat-${chatId}`,
+        data: { url:`/chat/${chatId}` },
+      };
+      const title = message.sender?.fullName || "New message";
+      if (navigator.serviceWorker?.getRegistration) {
+        navigator.serviceWorker
+          .getRegistration()
+          .then((registration) => {
+            if (registration) return registration.showNotification(title, options);
+            return new Notification(title, options);
+          })
+          .catch(() => {
+            return undefined;
+          });
+      } else {
+        try {
+          new Notification(title, options);
+        } catch {
+          return undefined;
+        }
+      }
+    };
+
     unsubscribes.push(
-      subscribe("message_notification", ({ chatId }) => {
+      subscribe("message_notification", ({ chatId, message }) => {
         if (!chatId) return;
         const isActive = activeChatIdRef.current === chatId;
         if (isActive) {
-          messageApi.markSeen(chatId).catch(() => {});
+          messageApi.markSeen(chatId).catch(() => {
+            return undefined;
+          });
+          return;
         }
+        showIncomingNotification({ chatId, message });
       }),
     );
 
@@ -599,7 +610,6 @@ export function ChatProvider({ children }) {
           dispatch({ type: "chats/patch", chatId, patch: { unreadCount: 0 } });
           return;
         }
-        // The other participant read our messages - reflect the read receipts.
         dispatch({
           type: "thread/map",
           chatId,
@@ -664,7 +674,6 @@ export function ChatProvider({ children }) {
     };
   }, [subscribe, viewerId]);
 
-  /* -------------------------------------------------------- derived values */
   const sortedChats = useMemo(() => {
     const order = (a, b) => {
       if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return Number(!!b.isPinned) - Number(!!a.isPinned);

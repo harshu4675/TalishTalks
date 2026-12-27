@@ -1,13 +1,3 @@
-/**
- * Icons that are not part of the Feather icon set.
- *
- * Keeping them here means the rest of the application only ever imports from
- * `react-icons/fi`, which keeps the icon bundle small and consistent.
- */
-
-/**
- * The double tick used for read receipts.
- */
 export function DoubleCheckIcon({ size = 14, ...rest }) {
   return (
     <svg
@@ -28,9 +18,6 @@ export function DoubleCheckIcon({ size = 14, ...rest }) {
   );
 }
 
-/**
- * A map pin used to represent a pinned conversation.
- */
 export function PinIcon({ size = 14, ...rest }) {
   return (
     <svg

@@ -1,21 +1,5 @@
-/**
- * A tiny async-state helper.
- *
- * Models the four states an async operation can be in - idle, loading, success
- * and error - without forcing every call site to hand-roll the same three
- * `useState` calls.
- */
-
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/**
- * @template T
- * @param {(signal: AbortSignal) => Promise<T>} asyncFn The operation to run.
- * @param {Array} deps Re-runs the operation when these change.
- * @param {object} [options]
- * @param {boolean} [options.immediate] Run on mount (default true).
- * @param {T} [options.initialData] Seed value for `data`.
- */
 export const useAsync = (asyncFn, deps = [], options = {}) => {
   const { immediate = true, initialData = null } = options;
 
@@ -58,15 +42,12 @@ export const useAsync = (asyncFn, deps = [], options = {}) => {
         setIsLoading(false);
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
   useEffect(() => {
     if (!immediate) return;
     execute().catch(() => {
-      /* the error is surfaced through `error` */
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
   const reset = useCallback(() => {

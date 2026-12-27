@@ -1,4 +1,3 @@
-/* Focused responsive/product refinements. */
 .app-loader { display: grid; min-height: 100dvh; align-content: center; justify-items: center; gap: 16px; color: var(--text-secondary); background: #fff; font-size: 13px; }
 .skeleton { background: #eeeeee; background-size: auto; animation: skeleton-pulse 1.6s ease-in-out infinite; }
 @keyframes skeleton-pulse { 50% { opacity: .58; } }
@@ -46,7 +45,6 @@
 
 .mobile-nav { display: none; }
 
-/* Stories */
 .stories { flex: 0 0 auto; padding: 14px 16px 12px; border-bottom: 1px solid var(--border-subtle); background: #fff; }
 .stories__heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .stories__heading h2 { font-size: 14px; font-weight: 650; letter-spacing: -.01em; }

@@ -1,15 +1,4 @@
-/**
- * ChatWorkspace - the three-column messaging shell.
- *
- * Layout:
- *   [ rail ] [ conversation list ] [ open conversation ]
- *
- * On narrow viewports the conversation column and the open conversation take
- * turns: the open conversation slides over the list and the back button
- * returns to it.
- */
-
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { useIsCompact } from "../../../core/hooks/useMediaQuery.js";
@@ -19,9 +8,6 @@ import ChatPanel from "../components/ChatPanel.jsx";
 import ConversationColumn from "../components/ConversationColumn.jsx";
 import NewChatDialog from "../components/NewChatDialog.jsx";
 
-/**
- * The primary screen of the application.
- */
 export default function ChatWorkspace() {
   const { chatId } = useParams();
   const navigate = useNavigate();
@@ -35,15 +21,20 @@ export default function ChatWorkspace() {
     [chats, chatId],
   );
 
-  /* Load the conversation whenever the route changes. */
+  const chatActionsRef = useRef({ openChat, closeChat });
+
   useEffect(() => {
+    chatActionsRef.current = { openChat, closeChat };
+  });
+
+  useEffect(() => {
+    const actions = chatActionsRef.current;
     if (!chatId) {
-      closeChat();
+      actions.closeChat();
       return undefined;
     }
-    openChat(chatId);
-    return () => closeChat();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    actions.openChat(chatId);
+    return () => actions.closeChat();
   }, [chatId]);
 
   const handleSelectChat = useCallback(
@@ -57,7 +48,6 @@ export default function ChatWorkspace() {
     navigate("/");
   }, [navigate]);
 
-  /* On a narrow viewport the open conversation covers the conversation list. */
   const panelOpen = compact ? Boolean(chatId) : true;
 
   return (

@@ -1,7 +1,3 @@
-/**
- * ChatPanel - the open conversation: header, history and composer.
- */
-
 import { useCallback, useEffect, useState } from "react";
 import { FiMessageSquare } from "react-icons/fi";
 
@@ -18,12 +14,6 @@ import MessageComposer from "./MessageComposer.jsx";
 import MessageList from "./MessageList.jsx";
 import MessageSearchDialog from "./MessageSearchDialog.jsx";
 
-/**
- * @param {object} props
- * @param {object|null} props.chat The open conversation.
- * @param {() => void} props.onBack
- * @param {(chatId: string|null) => void} props.onChatClosed
- */
 export default function ChatPanel({ chat, onBack, onChatClosed, mobileOpen = false }) {
   const { user } = useAuth();
   const {
@@ -49,7 +39,6 @@ export default function ChatPanel({ chat, onBack, onChatClosed, mobileOpen = fal
   const messages = thread?.items ?? [];
   const otherTyping = Boolean(chat && typing[chat._id]);
 
-  /* Reset per-conversation UI state when the open chat changes. */
   useEffect(() => {
     setReplyTo(null);
     setEditing(null);
@@ -121,20 +110,13 @@ export default function ChatPanel({ chat, onBack, onChatClosed, mobileOpen = fal
       />
 
       <div className="panel__body">
-        {otherTyping ? (
-          <div className="typing" style={{ margin: "var(--space-3) var(--space-5) 0" }} aria-live="polite">
-            <span className="typing__dot" />
-            <span className="typing__dot" />
-            <span className="typing__dot" />
-            <span className="sr-only">{chat.otherUser?.fullName} is typing</span>
-          </div>
-        ) : null}
-
         <MessageList
           messages={messages}
           viewerId={user?._id}
           loading={thread?.status === "loading"}
           hasMore={thread?.hasMore}
+          typing={otherTyping}
+          typingUser={chat.otherUser}
           onLoadMore={() => loadMessages(chat._id, { page: (thread?.page ?? 1) + 1 })}
           onReply={setReplyTo}
           onEdit={(message) => setEditing({ ...message })}
@@ -154,7 +136,6 @@ export default function ChatPanel({ chat, onBack, onChatClosed, mobileOpen = fal
         </div>
       </div>
 
-      {/* Edit a previously sent message. */}
       <Modal
         open={Boolean(editing)}
         onClose={() => setEditing(null)}

@@ -2,22 +2,13 @@ import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
-/**
- * Validate the API base URL before the dev server or the production build
- * starts.
- *
- * A malformed VITE_API_URL (for example "http:/localhost:5000/api") is rejected
- * by axios before any request is sent, which reaches the user only as a
- * generic authentication error. Failing here turns that into an actionable
- * message on the console.
- */
 const validateApiUrl = (value) => {
   const apiUrl = (value || "").trim();
   if (!apiUrl) return;
   if (apiUrl.startsWith("/")) return;
   if (!/^https?:\/\//i.test(apiUrl)) {
     throw new Error(
-      `Invalid VITE_API_URL "${apiUrl}": it must start with "http://" or "https://", for example http://localhost:5000/api. Leave it empty to use the same-origin API path.`,
+`Invalid VITE_API_URL "${apiUrl}": it must start with "http://" or "https://", for example http://localhost:5000/api. Leave it empty to use the same-origin API path.`,
     );
   }
   let pathname;
@@ -28,21 +19,17 @@ const validateApiUrl = (value) => {
   }
   if (!pathname.replace(/\/+$/, "").endsWith("/api")) {
     throw new Error(
-      `Invalid VITE_API_URL "${apiUrl}": it must include /api, for example http://localhost:5000/api.`,
+`Invalid VITE_API_URL "${apiUrl}": it must include /api, for example http://localhost:5000/api.`,
     );
   }
 };
 
-/**
- * Validate the socket origin. The socket connects to an origin, so it must be
- * an absolute URL - or left empty to reuse the origin of VITE_API_URL.
- */
 const validateSocketUrl = (value) => {
   const socketUrl = (value || "").trim();
   if (!socketUrl) return;
   if (!/^https?:\/\//i.test(socketUrl)) {
     throw new Error(
-      `Invalid VITE_SOCKET_URL "${socketUrl}": it must start with "http://" or "https://", for example https://talish.example.com.`,
+`Invalid VITE_SOCKET_URL "${socketUrl}": it must start with "http://" or "https://", for example https://talish.example.com.`,
     );
   }
   try {
@@ -52,11 +39,6 @@ const validateSocketUrl = (value) => {
   }
 };
 
-/**
- * The dev server and the preview server both talk to a backend on port 5000.
- * Sharing the proxy definition keeps `npm run preview` a faithful local
- * rehearsal of a same-origin production deployment.
- */
 const apiProxy = {
   "/api": { target: "http://127.0.0.1:5000", changeOrigin: true },
   "/socket.io": { target: "http://127.0.0.1:5000", ws: true, changeOrigin: true },

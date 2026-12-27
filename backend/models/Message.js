@@ -76,7 +76,6 @@ const messageSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
-    // Persist per-recipient cleanup deadlines so server restarts do not lose jobs.
     disappearingFor: [
       {
         _id: false,

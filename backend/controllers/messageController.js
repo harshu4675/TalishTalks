@@ -90,7 +90,7 @@ const deliverMessage = async (req, chat, message, content) => {
     if (!recipient?.mutedChats.some((id) => id.equals(chat._id))) {
       void sendPushToUser(recipientId, {
         title: req.user.fullName, body: content.slice(0, 100),
-        tag: `chat-${chat._id}`, data: { type: "message", chatId: chat._id.toString(), url: `/chat/${chat._id}` },
+        tag:`chat-${chat._id}`, data: { type: "message", chatId: chat._id.toString(), url:`/chat/${chat._id}` },
       });
     }
   }
@@ -100,7 +100,7 @@ const sendMessage = async (req, res) => {
   try {
     const { chatId, content, replyTo } = req.body;
     if (typeof content !== "string" || !content.trim() || content.trim().length > MAX_CONTENT_LENGTH) {
-      return fail(res, 400, `Message content must be between 1 and ${MAX_CONTENT_LENGTH} characters`);
+      return fail(res, 400,`Message content must be between 1 and ${MAX_CONTENT_LENGTH} characters`);
     }
     const clientId = clientIdFor(req.body.clientId);
     const chat = await authorizedChat(req, res, chatId);
@@ -183,7 +183,7 @@ const editMessage = async (req, res) => {
     const { content } = req.body;
     if (!validId(messageId)) return fail(res, 400, "Invalid message ID");
     if (typeof content !== "string" || !content.trim() || content.trim().length > MAX_CONTENT_LENGTH) {
-      return fail(res, 400, `Message content must be between 1 and ${MAX_CONTENT_LENGTH} characters`);
+      return fail(res, 400,`Message content must be between 1 and ${MAX_CONTENT_LENGTH} characters`);
     }
     const message = await Message.findById(messageId);
     if (!message || message.deletedForEveryone) return fail(res, 404, "Message not found");
@@ -294,7 +294,6 @@ const bulkDelete = async (req, res, everyone) => {
     const messages = await Message.find({ _id: { $in: ids } });
     const chats = await Chat.find({ _id: { $in: [...new Set(messages.map((message) => message.chat.toString()))] } });
     const chatMap = new Map(chats.map((chat) => [chat._id.toString(), chat]));
-    // Validate the entire batch before changing any message.
     for (const message of messages) {
       if (!isParticipant(chatMap.get(message.chat.toString()), req.user._id)) return fail(res, 403, "Not authorized to delete these messages");
       if (everyone && !message.sender.equals(req.user._id)) return fail(res, 403, "You can only delete your own messages for everyone");
@@ -325,7 +324,7 @@ const bulkDelete = async (req, res, everyone) => {
         else io?.to(req.user._id.toString()).emit("message_deleted", event);
       }
     }
-    return res.json({ success: true, message: `Deleted ${deletedIds.length} message(s)${everyone ? " for everyone" : ""}`, count: deletedIds.length, deletedIds });
+    return res.json({ success: true, message:`Deleted ${deletedIds.length} message(s)${everyone ? " for everyone" : ""}`, count: deletedIds.length, deletedIds });
   } catch (error) {
     logError("Bulk delete failed", error);
     return fail(res, 500, "Server error while deleting messages");

@@ -1,10 +1,3 @@
-/**
- * Barrel module for the shared component library.
- *
- * Importing from here keeps feature code tidy and gives the library a single
- * public surface that can grow without touching every consumer.
- */
-
 export { default as Avatar } from "./Avatar.jsx";
 export { default as Button } from "./Button.jsx";
 export { default as ConfirmDialog } from "./ConfirmDialog.jsx";

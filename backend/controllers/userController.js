@@ -3,11 +3,6 @@ const { cloudinary } = require("../utils/cloudinary");
 const multer = require("multer");
 const { validId } = require("../utils/messageUtils");
 
-// ============================================
-// @desc    Search users by username
-// @route   GET /api/users/search?q=query
-// @access  Private
-// ============================================
 const searchUsers = async (req, res) => {
   try {
     const { q } = req.query;
@@ -41,11 +36,6 @@ const searchUsers = async (req, res) => {
   }
 };
 
-// ============================================
-// @desc    Get user profile by username
-// @route   GET /api/users/profile/:username
-// @access  Private
-// ============================================
 const getUserProfile = async (req, res) => {
   try {
     const { username } = req.params;
@@ -76,11 +66,6 @@ const getUserProfile = async (req, res) => {
   }
 };
 
-// ============================================
-// @desc    Update current user profile
-// @route   PUT /api/users/profile
-// @access  Private
-// ============================================
 const updateProfile = async (req, res) => {
   try {
     const { fullName, about, avatar } = req.body;
@@ -144,11 +129,6 @@ const updateProfile = async (req, res) => {
   }
 };
 
-// ============================================
-//  Upload Avatar to Cloudinary
-// @route   POST /api/users/avatar
-// @access  Private
-// ============================================
 const uploadAvatar = async (req, res) => {
   try {
     if (!req.file) {
@@ -166,7 +146,6 @@ const uploadAvatar = async (req, res) => {
       });
     }
 
-    // Upload new avatar to Cloudinary from buffer
     const uploadResult = await new Promise((resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
         {
@@ -219,11 +198,6 @@ const uploadAvatar = async (req, res) => {
   }
 };
 
-// ============================================
-//  Block a user
-// @route   POST /api/users/block/:userId
-// @access  Private
-// ============================================
 const blockUser = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -246,7 +220,6 @@ const blockUser = async (req, res) => {
 
     const currentUser = await User.findById(req.user._id);
 
-    // Already blocked?
     if (currentUser.blockedUsers.includes(userId)) {
       return res.status(400).json({
         success: false,
@@ -254,10 +227,8 @@ const blockUser = async (req, res) => {
       });
     }
 
-    // Add to blocked
     currentUser.blockedUsers.push(userId);
 
-    // Remove from friends (both sides)
     currentUser.friends = currentUser.friends.filter(
       (id) => id.toString() !== userId,
     );
@@ -268,7 +239,6 @@ const blockUser = async (req, res) => {
     await currentUser.save();
     await targetUser.save();
 
-    // Notify the blocked user via socket
     const io = req.app.get("io");
     if (io) {
       io.to(userId).emit("user_blocked_you", {
@@ -289,11 +259,6 @@ const blockUser = async (req, res) => {
   }
 };
 
-// ============================================
-//  Unblock a user
-// @route   POST /api/users/unblock/:userId
-// @access  Private
-// ============================================
 const unblockUser = async (req, res) => {
   try {
     const { userId } = req.params;
@@ -333,11 +298,6 @@ const unblockUser = async (req, res) => {
   }
 };
 
-// ============================================
-//  Get list of blocked users
-// @route   GET /api/users/blocked
-// @access  Private
-// ============================================
 const getBlockedUsers = async (req, res) => {
   try {
     const user = await User.findById(req.user._id).populate(

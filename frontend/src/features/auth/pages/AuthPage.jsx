@@ -1,11 +1,3 @@
-/**
- * AuthPage - the combined sign-in / sign-up screen.
- *
- * The two modes share one canvas so switching between them never loses the
- * surrounding context, and the layout collapses to a single column on small
- * screens.
- */
-
 import { useEffect, useState } from "react";
 import { FiLock, FiMessageCircle, FiShield, FiZap } from "react-icons/fi";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -21,9 +13,6 @@ const FEATURES = [
   { icon: <FiZap size={18} />, text: "Works on desktop and mobile, online or off" },
 ];
 
-/**
- * The authentication screen.
- */
 export default function AuthPage() {
   const { isAuthenticated, isInitialising } = useAuth();
   const navigate = useNavigate();
@@ -33,14 +22,12 @@ export default function AuthPage() {
     location.pathname === "/register" ? "register" : "signin",
   );
 
-  // Keep the URL and the visible form in sync.
   useEffect(() => {
     const next = mode === "register" ? "/register" : "/signin";
     if (location.pathname !== next) {
       navigate(next, { replace: true, state: location.state });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+  }, [mode, location.pathname, location.state, navigate]);
 
   if (isInitialising) return <LoadingScreen label="Restoring your session" />;
 

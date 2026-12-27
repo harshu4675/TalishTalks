@@ -33,7 +33,6 @@ const sendFriendRequest = async (req, res) => {
 
     const currentUser = await User.findById(req.user._id);
 
-    //  NEW: Block check - both directions
     const iBlockedThem = currentUser.blockedUsers?.some(
       (id) => id.toString() === receiver._id.toString(),
     );
@@ -96,7 +95,6 @@ const sendFriendRequest = async (req, res) => {
       });
     }
 
-    // Real-time socket notification
     const io = req.app.get("io");
     if (io) {
       io.to(receiver._id.toString()).emit("friend_request_received", {
@@ -110,7 +108,6 @@ const sendFriendRequest = async (req, res) => {
       });
     }
 
-    //  Push notification (works even when app is closed)
     sendPushToUser(receiver._id.toString(), {
       title:"New Friend Request",
       body:`${req.user.fullName} sent you a friend request`,
@@ -134,11 +131,6 @@ const sendFriendRequest = async (req, res) => {
   }
 };
 
-// ============================================
-// @desc    Get all friend requests (received + sent)
-// @route   GET /api/friends/requests
-// @access  Private
-// ============================================
 const getFriendRequests = async (req, res) => {
   try {
     const received = await FriendRequest.find({
@@ -171,11 +163,6 @@ const getFriendRequests = async (req, res) => {
   }
 };
 
-// ============================================
-// @desc    Respond to a friend request (accept/reject)
-// @route   PUT /api/friends/respond
-// @access  Private
-// ============================================
 const respondToRequest = async (req, res) => {
   try {
     const { requestId, action } = req.body;
@@ -220,7 +207,6 @@ const respondToRequest = async (req, res) => {
       });
     }
 
-    //  NEW: Block check before accepting
     if (action ==="accept") {
       const iBlockedThem = request.receiver.blockedUsers?.some(
         (id) => id.toString() === request.sender._id.toString(),
@@ -252,7 +238,6 @@ const respondToRequest = async (req, res) => {
         $addToSet: { friends: request.sender._id },
       });
 
-      // Socket notification
       if (io) {
         io.to(request.sender._id.toString()).emit("friend_request_accepted", {
           friend: {
@@ -265,7 +250,6 @@ const respondToRequest = async (req, res) => {
         });
       }
 
-      //  Push notification to sender
       sendPushToUser(request.sender._id.toString(), {
         title:"Friend Request Accepted",
         body:`${request.receiver.fullName} accepted your friend request`,
@@ -309,11 +293,6 @@ const respondToRequest = async (req, res) => {
   }
 };
 
-// ============================================
-// @desc    Get friends list
-// @route   GET /api/friends/list
-// @access  Private
-// ============================================
 const getFriendsList = async (req, res) => {
   try {
     const user = await User.findById(req.user._id).populate(
@@ -342,11 +321,6 @@ const getFriendsList = async (req, res) => {
   }
 };
 
-// ============================================
-// @desc    Remove a friend
-// @route   DELETE /api/friends/:friendId
-// @access  Private
-// ============================================
 const removeFriend = async (req, res) => {
   try {
     const { friendId } = req.params;
@@ -394,11 +368,6 @@ const removeFriend = async (req, res) => {
   }
 };
 
-// ============================================
-// @desc    Cancel a sent friend request
-// @route   DELETE /api/friends/request/:requestId
-// @access  Private
-// ============================================
 const cancelFriendRequest = async (req, res) => {
   try {
     const { requestId } = req.params;

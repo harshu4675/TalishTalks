@@ -46,7 +46,6 @@ const registerValidation = [
     .withMessage("Password must contain at least one letter and one number"),
 ];
 
-// Login validation rules
 const loginValidation = [
   body("identifier")
     .trim()

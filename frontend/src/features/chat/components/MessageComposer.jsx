@@ -1,11 +1,3 @@
-/**
- * MessageComposer - the message input bar.
- *
- * Supports text, media attachments, replies and typing notifications. The
- * textarea grows with its content and submits on Enter (Shift+Enter inserts a
- * newline), which is the behaviour people expect from a desktop chat client.
- */
-
 import { useEffect, useRef, useState } from "react";
 import { FiCornerUpLeft, FiImage, FiSend, FiX } from "react-icons/fi";
 
@@ -15,15 +7,6 @@ import Button from "../../../shared/components/Button.jsx";
 
 const MAX_HEIGHT = 140;
 
-/**
- * @param {object} props
- * @param {(content: string, options: { replyTo: object|null }) => Promise<void>} props.onSend
- * @param {(file: File) => Promise<void>} props.onSendMedia
- * @param {object|null} props.replyTo The message being replied to.
- * @param {() => void} props.onCancelReply
- * @param {boolean} props.disabled
- * @param {(isTyping: boolean) => void} props.onTyping
- */
 export default function MessageComposer({
   onSend,
   onSendMedia,
@@ -42,15 +25,13 @@ export default function MessageComposer({
   const typingTimer = useRef(null);
   const lastTypingSignal = useRef(false);
 
-  /* Auto-grow the textarea to fit its content. */
   useEffect(() => {
     const node = textareaRef.current;
     if (!node) return;
     node.style.height = "auto";
-    node.style.height = `${Math.min(node.scrollHeight, MAX_HEIGHT)}px`;
+    node.style.height =`${Math.min(node.scrollHeight, MAX_HEIGHT)}px`;
   }, [value]);
 
-  /* Focus the composer when a reply is started. */
   useEffect(() => {
     if (replyTo) textareaRef.current?.focus();
   }, [replyTo]);

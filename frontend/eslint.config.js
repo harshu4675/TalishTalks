@@ -23,6 +23,10 @@ export default defineConfig([
     rules: { "react-refresh/only-export-components": "off" },
   },
   {
+    files: ["src/core/hooks/useAsync.js"],
+    rules: { "react-hooks/exhaustive-deps": "off" },
+  },
+  {
     files: ["src/features/**/context/*.jsx"],
     rules: {
       "react-refresh/only-export-components": [

@@ -1,20 +1,7 @@
-/**
- * Modal - an accessible dialog rendered in a portal.
- */
-
 import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { FiX } from "react-icons/fi";
 
-/**
- * @param {object} props
- * @param {boolean} props.open Whether the dialog is visible.
- * @param {() => void} props.onClose Called for backdrop clicks and Escape.
- * @param {string} props.title
- * @param {string} [props.subtitle]
- * @param {boolean} [props.wide] Use the wider layout.
- * @param {import('react').ReactNode} [props.footer] Dialog actions.
- */
 export default function Modal({
   open,
   onClose,

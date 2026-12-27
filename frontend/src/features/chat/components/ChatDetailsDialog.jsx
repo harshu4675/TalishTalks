@@ -1,7 +1,3 @@
-/**
- * ChatDetailsDialog - everything you can do with a conversation.
- */
-
 import { useState } from "react";
 import {
   FiBell,
@@ -29,13 +25,6 @@ const DISAPPEARING_MODES = [
   { id: "after_2min", label: "After 2 minutes", description: "Read messages disappear two minutes later." },
 ];
 
-/**
- * @param {object} props
- * @param {boolean} props.open
- * @param {object} props.chat
- * @param {() => void} props.onClose
- * @param {() => void} props.onRemoved Called after the chat is removed.
- */
 export default function ChatDetailsDialog({ open, chat, onClose, onRemoved }) {
   const { user } = useAuth();
   const { togglePin, toggleMute, toggleMarkUnread, setDisappearing, clearChat, removeChat } = useChats();
@@ -146,7 +135,7 @@ export default function ChatDetailsDialog({ open, chat, onClose, onRemoved }) {
                   type="button"
                   className="menu__item"
                   onClick={() => run(`mode-${mode.id}`, () => setDisappearing(chat._id, mode.id))}
-                  disabled={busy === `mode-${mode.id}`}
+                  disabled={busy ===`mode-${mode.id}`}
                   style={{
                     alignItems: "flex-start",
                     background: currentMode === mode.id ? "var(--brand-50)" : undefined,

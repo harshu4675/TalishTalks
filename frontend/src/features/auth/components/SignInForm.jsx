@@ -1,7 +1,3 @@
-/**
- * SignInForm - the email/username + password sign-in form.
- */
-
 import { useState } from "react";
 import { FiAlertCircle, FiAtSign } from "react-icons/fi";
 
@@ -12,10 +8,6 @@ import Button from "../../../shared/components/Button.jsx";
 import { Field, Input } from "../../../shared/components/Field.jsx";
 import PasswordField from "./PasswordField.jsx";
 
-/**
- * @param {object} props
- * @param {() => void} props.onSwitchMode Switch to the sign-up form.
- */
 export default function SignInForm({ onSwitchMode }) {
   const { login, isSubmitting } = useAuth();
 

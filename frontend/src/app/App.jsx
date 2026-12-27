@@ -1,7 +1,3 @@
-/**
- * The application root: providers, router and the route table.
- */
-
 import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
@@ -16,18 +12,12 @@ import NotFoundPage from "../features/chat/pages/NotFoundPage.jsx";
 import ErrorBoundary from "../shared/components/ErrorBoundary.jsx";
 import ServiceWorkerManager from "../features/pwa/components/ServiceWorkerManager.jsx";
 
-/**
- * Keeps the document title in sync with the route.
- */
 function useDocumentTitle() {
   useEffect(() => {
     document.title = "Talish Talks";
   }, []);
 }
 
-/**
- * The application component.
- */
 export default function App() {
   useDocumentTitle();
 

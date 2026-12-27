@@ -1,10 +1,3 @@
-/**
- * ToastProvider - transient, non-blocking feedback.
- *
- * The provider exposes a `useToast()` hook with `success`, `error`, `info`
- * and `warning` helpers plus a `dismiss` function.
- */
-
 import { useCallback, useMemo, useRef, useState } from "react";
 import { FiAlertCircle, FiCheckCircle, FiInfo, FiX } from "react-icons/fi";
 
@@ -19,7 +12,6 @@ const ICONS = {
 
 const DEFAULT_DURATION = 4500;
 
-/** Provide the toast queue to the application. */
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const timers = useRef(new Map());
@@ -37,7 +29,7 @@ export function ToastProvider({ children }) {
   const push = useCallback(
     (variant, title, message, duration) => {
       counter.current += 1;
-      const id = `toast-${counter.current}`;
+      const id =`toast-${counter.current}`;
       const entry = { id, variant, title, message };
 
       setToasts((current) => [...current.slice(-3), entry]);
@@ -62,7 +54,6 @@ export function ToastProvider({ children }) {
       error: (title, message, duration) => push("error", title, message, duration),
       info: (title, message, duration) => push("info", title, message, duration),
       warning: (title, message, duration) => push("warning", title, message, duration),
-      /** Convenience helper that derives the title from an error object. */
       fromError: (error, fallbackTitle = "Something went wrong") =>
         push("error", fallbackTitle, error?.message || "Please try again.", 6000),
     }),

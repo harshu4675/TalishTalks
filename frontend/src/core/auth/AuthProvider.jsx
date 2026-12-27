@@ -1,11 +1,3 @@
-/**
- * The authentication provider.
- *
- * Owns the single source of truth for "who is signed in" and exposes the
- * imperative operations the UI needs. It also bootstraps the HTTP transport
- * with the token reader so every request is authenticated automatically.
- */
-
 import { createContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { onUnauthorized, requestTokenProvider } from "../api/http.js";
@@ -18,13 +10,8 @@ import {
 } from "./authService.js";
 import { hasStoredToken, readToken, writeUser } from "./session.js";
 
-/**
- * @typedef {"initialising" | "authenticated" | "unauthenticated"} AuthStatus
- */
-
 const AuthContext = createContext(null);
 
-/** Create the provider. Wrap the application once, at the root. */
 export function AuthProvider({ children }) {
   const [status, setStatus] = useState(
     () => (hasStoredToken() ? "initialising" : "unauthenticated"),
@@ -33,7 +20,6 @@ export function AuthProvider({ children }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
-  // Guards against setting state after the provider unmounts.
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -42,13 +28,11 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  // Teach the transport how to read the current bearer token.
   useEffect(() => {
     requestTokenProvider.setTokenReader(readToken);
     return () => requestTokenProvider.setTokenReader(() => null);
   }, []);
 
-  /** Apply a server-issued session and move to the authenticated state. */
   const adoptSession = useCallback((nextUser) => {
     if (!mounted.current) return;
     setUser(nextUser);
@@ -56,7 +40,6 @@ export function AuthProvider({ children }) {
     setError(null);
   }, []);
 
-  /** Drop the session and move to the unauthenticated state. */
   const discardSession = useCallback(() => {
     if (!mounted.current) return;
     abandonSession();
@@ -64,7 +47,6 @@ export function AuthProvider({ children }) {
     setStatus("unauthenticated");
   }, []);
 
-  /* --------------------------------------------------- session restoration */
   useEffect(() => {
     let cancelled = false;
 
@@ -79,7 +61,6 @@ export function AuthProvider({ children }) {
         if (cancelled) return;
         adoptSession(profile);
       } catch {
-        // The token is no longer usable - clear it and show the sign-in screen.
         if (cancelled) return;
         abandonSession();
         setUser(null);
@@ -93,15 +74,11 @@ export function AuthProvider({ children }) {
     };
   }, [adoptSession]);
 
-  /* ------------------------------------------------- server-side rejection */
   useEffect(() => {
     return onUnauthorized(() => {
-      // A 401 anywhere in the app means the session is gone. Tear it down once.
       discardSession();
     });
   }, [discardSession]);
-
-  /* --------------------------------------------------------------- actions */
 
   const register = useCallback(
     async (payload) => {
@@ -149,7 +126,6 @@ export function AuthProvider({ children }) {
     }
   }, [discardSession]);
 
-  /** Merge a partial profile update into the session and persist it. */
   const updateUser = useCallback((patch) => {
     setUser((current) => {
       if (!current) return current;
@@ -159,7 +135,6 @@ export function AuthProvider({ children }) {
     });
   }, []);
 
-  /** Replace the whole profile (used after a profile refresh). */
   const setProfile = useCallback((nextUser) => {
     if (!nextUser) return;
     setUser(nextUser);

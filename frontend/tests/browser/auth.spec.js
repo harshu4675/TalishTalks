@@ -1,28 +1,15 @@
 import { test, expect } from "@playwright/test";
 
-/**
- * Authentication coverage.
- *
- * Every test drives the real interface against the real API. Accounts are
- * created per test so the suite can run repeatedly without interference.
- */
-
 let sequence = 0;
 
-/**
- * Register an account and fail loudly when the server throttles the run.
- *
- * The backend applies a global rate limit. When it is hit the suite cannot
- * continue, so the reason is surfaced instead of an obscure status code.
- */
 async function register(request, baseURL, label) {
-  const suffix = `${Date.now().toString(36)}${(++sequence).toString(36)}`;
-  const username = `${label}_${suffix}`;
+  const suffix =`${Date.now().toString(36)}${(++sequence).toString(36)}`;
+  const username =`${label}_${suffix}`;
   const response = await request.post(`${baseURL}/api/auth/register`, {
     data: {
-      fullName: `${label[0].toUpperCase()}${label.slice(1)} Tester`,
+      fullName:`${label[0].toUpperCase()}${label.slice(1)} Tester`,
       username,
-      email: `${username}@example.com`,
+      email:`${username}@example.com`,
       password: "Testpass123",
     },
   });
@@ -33,18 +20,17 @@ async function register(request, baseURL, label) {
     );
   }
   expect(response.status()).toBe(201);
-  return { username, password: "Testpass123", email: `${username}@example.com`, ...(await response.json()) };
+  return { username, password: "Testpass123", email:`${username}@example.com`, ...(await response.json()) };
 }
 
-/** Create a fresh account through the API and return its credentials. */
 async function createAccount(request, baseURL, label = "user") {
   const account = await register(request, baseURL, label);
   return { username: account.username, password: account.password, email: account.email };
 }
 
 test("a visitor can register and lands in the chat workspace", async ({ page }) => {
-  const suffix = `${Date.now().toString(36)}${(++sequence).toString(36)}`;
-  const username = `newcomer_${suffix}`;
+  const suffix =`${Date.now().toString(36)}${(++sequence).toString(36)}`;
+  const username =`newcomer_${suffix}`;
 
   await page.goto("/register");
 
@@ -91,7 +77,6 @@ test("a registered user can sign in and the session survives a reload", async ({
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { name: "Chats" })).toBeVisible();
 
-  // The token is persisted, so a reload restores the session without a login.
   await page.reload();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("heading", { name: "Chats" })).toBeVisible();
@@ -154,7 +139,6 @@ test("signing out clears the session", async ({ page, request, baseURL }) => {
 
   await expect(page).toHaveURL(/\/signin$/);
 
-  // The protected area is no longer reachable.
   await page.goto("/contacts");
   await expect(page).toHaveURL(/\/signin$/);
 });

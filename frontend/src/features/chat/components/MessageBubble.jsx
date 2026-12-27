@@ -1,7 +1,3 @@
-/**
- * MessageBubble - one message in a conversation.
- */
-
 import { useRef, useState } from "react";
 import { FiCheck, FiClock, FiCornerUpLeft, FiEdit3, FiMoreVertical, FiTrash2 } from "react-icons/fi";
 
@@ -10,15 +6,6 @@ import Avatar from "../../../shared/components/Avatar.jsx";
 import Menu from "../../../shared/components/Menu.jsx";
 import { DoubleCheckIcon } from "../../../shared/components/icons.jsx";
 
-/**
- * @param {object} props
- * @param {object} props.message The message record.
- * @param {boolean} props.outgoing Whether the viewer sent it.
- * @param {boolean} props.grouped Whether it continues the previous bubble.
- * @param {(message: object) => void} [props.onReply]
- * @param {(message: object) => void} [props.onEdit]
- * @param {(message: object, scope: string) => void} [props.onDelete]
- */
 export default function MessageBubble({
   message,
   outgoing = false,
@@ -54,9 +41,9 @@ export default function MessageBubble({
       data-testid={outgoing ? "message-outgoing" : "message-incoming"}
       data-message-id={message._id}
     >
-      {!grouped ? (
+      {!outgoing ? (
         <span className="message__avatar-slot">
-          {!outgoing ? (
+          {!grouped ? (
             <Avatar src={message.sender?.avatar} name={message.sender?.fullName} size="sm" />
           ) : null}
         </span>
@@ -80,7 +67,19 @@ export default function MessageBubble({
         >
           {message.messageType === "image" && message.media?.url ? (
             <span className="message__media">
-              <img src={message.media.url} alt="Shared image" loading="lazy" decoding="async" width={message.media.width || undefined} height={message.media.height || undefined} />
+              <img
+                src={message.media.url}
+                alt="Shared image"
+                loading="lazy"
+                decoding="async"
+                width={message.media.width || undefined}
+                height={message.media.height || undefined}
+                style={
+                  message.media.width && message.media.height
+                    ? { aspectRatio:`${message.media.width} / ${message.media.height}` }
+                    : undefined
+                }
+              />
             </span>
           ) : null}
 
@@ -102,7 +101,9 @@ export default function MessageBubble({
         </div>
       </div>
 
-      {!message.deletedForEveryone ? (
+      {message.deletedForEveryone ? (
+        <div className="message__actions message__actions--spacer" aria-hidden="true" />
+      ) : (
         <div className="message__actions" ref={actionsRef}>
           {onReply ? (
             <button
@@ -190,7 +191,7 @@ export default function MessageBubble({
             ) : null}
           </Menu>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

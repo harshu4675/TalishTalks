@@ -49,7 +49,6 @@ const serializeMessage = (message, userId) => {
   return value;
 };
 
-// Personal rooms reach every authorized tab, even when no conversation room is open.
 const emitToParticipants = (io, chat, event, payload) => {
   if (!io || !chat) return;
   for (const participant of chat.participants) {
@@ -97,7 +96,6 @@ const summarizeChat = async (io, chatOrId) => {
   }
 };
 
-// Serialize read/write snapshots per chat so an older deletion cannot restore a newer preview.
 const summaryQueues = new Map();
 const syncChatSummaries = (io, chatOrId) => {
   const chatId = (chatOrId?._id || chatOrId).toString();

@@ -1,29 +1,15 @@
 import { test, expect } from "@playwright/test";
 
-/**
- * Messaging coverage.
- *
- * Two real accounts are connected as friends and driven through the interface
- * to prove that messages, edits, replies, typing hints and unread counters
- * behave correctly in both directions.
- */
-
 let sequence = 0;
 
-/**
- * Register an account and fail loudly when the server throttles the run.
- *
- * The backend applies a global rate limit. When it is hit the suite cannot
- * continue, so the reason is surfaced instead of an obscure status code.
- */
 async function register(request, baseURL, label) {
-  const suffix = `${Date.now().toString(36)}${(++sequence).toString(36)}`;
-  const username = `${label}_${suffix}`;
+  const suffix =`${Date.now().toString(36)}${(++sequence).toString(36)}`;
+  const username =`${label}_${suffix}`;
   const response = await request.post(`${baseURL}/api/auth/register`, {
     data: {
-      fullName: `${label[0].toUpperCase()}${label.slice(1)} Tester`,
+      fullName:`${label[0].toUpperCase()}${label.slice(1)} Tester`,
       username,
-      email: `${username}@example.com`,
+      email:`${username}@example.com`,
       password: "Testpass123",
     },
   });
@@ -34,12 +20,9 @@ async function register(request, baseURL, label) {
     );
   }
   expect(response.status()).toBe(201);
-  return { username, password: "Testpass123", email: `${username}@example.com`, ...(await response.json()) };
+  return { username, password: "Testpass123", email:`${username}@example.com`, ...(await response.json()) };
 }
 
-/**
- * Register two accounts, connect them as friends and open a conversation.
- */
 async function createPair(request, baseURL) {
   const accounts = [];
 
@@ -48,8 +31,8 @@ async function createPair(request, baseURL) {
   }
 
   const [a, b] = accounts;
-  const headersA = { Authorization: `Bearer ${a.token}` };
-  const headersB = { Authorization: `Bearer ${b.token}` };
+  const headersA = { Authorization:`Bearer ${a.token}` };
+  const headersB = { Authorization:`Bearer ${b.token}` };
 
   const sent = await request.post(`${baseURL}/api/friends/request`, {
     headers: headersA,
@@ -78,9 +61,6 @@ async function createPair(request, baseURL) {
   return { a, b, chat, headersA, headersB, password: "Testpass123" };
 }
 
-/**
- * Sign a page in and open the conversation.
- */
 async function signIn(page, baseURL, account, chatId) {
   await page.goto("/signin");
   await page.getByTestId("sign-in-identifier").fill(account.username);
@@ -91,10 +71,8 @@ async function signIn(page, baseURL, account, chatId) {
   await expect(page.getByTestId("composer-input")).toBeVisible();
 }
 
-/** Locate a message by its text. */
 const message = (page, text) => page.getByTestId("message-list").getByText(text, { exact: true });
 
-/** Type a message and send it with the button. */
 async function send(page, text) {
   await page.getByTestId("composer-input").fill(text);
   await page.getByTestId("composer-send").click();
@@ -115,7 +93,6 @@ test("two users exchange messages live", async ({ browser, request, baseURL }) =
     await send(pageA, "Hello from Alice");
     await expect(message(pageB, "Hello from Alice")).toBeVisible();
 
-    // The preview of Bob's conversation shows Alice's newest message.
     await expect(pageB.getByTestId(`conversation-${pair.a.username}`)).toContainText(
       "Hello from Alice",
     );
@@ -123,7 +100,6 @@ test("two users exchange messages live", async ({ browser, request, baseURL }) =
     await send(pageB, "Hi Alice, Bob here");
     await expect(message(pageA, "Hi Alice, Bob here")).toBeVisible();
 
-    // The preview now shows Bob's message, prefixed for the sender.
     await expect(pageA.getByTestId(`conversation-${pair.b.username}`)).toContainText(
       "Hi Alice, Bob here",
     );
@@ -261,7 +237,6 @@ test("an unread counter appears for a conversation that is not open", async ({
     await signIn(pageA, baseURL, pair.a, pair.chat._id);
     await signIn(pageB, baseURL, pair.b, pair.chat._id);
 
-    // Alice stays in the conversation list; Bob moves away.
     await pageA.goto("/");
     await expect(pageA.getByTestId(`conversation-${pair.b.username}`)).toBeVisible();
     await pageB.goto("/contacts");
@@ -321,7 +296,6 @@ test("the layout adapts to a narrow viewport", async ({ browser, request, baseUR
     );
     expect(overflows).toBe(false);
 
-    // The rail is hidden and the back button returns to the conversation list.
     await page.getByRole("button", { name: "Back to conversations" }).click();
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("heading", { name: "Chats" })).toBeVisible();

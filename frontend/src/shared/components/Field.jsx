@@ -1,12 +1,5 @@
-/**
- * Form field primitives: label, hint, error text and the input itself.
- */
-
 import { forwardRef, useId } from "react";
 
-/**
- * A labelled form control with optional hint and error text.
- */
 export const Field = function Field({
   label,
   hint,
@@ -27,7 +20,7 @@ export const Field = function Field({
           {required ? <span aria-hidden="true"> *</span> : null}
         </label>
       ) : null}
-      {typeof children === "function" ? children({ id, describedBy: error ? `${id}-error` : undefined }) : children}
+      {typeof children === "function" ? children({ id, describedBy: error ?`${id}-error` : undefined }) : children}
       {hint && !error ? (
         <span className="field__hint" id={`${id}-hint`}>
           {hint}
@@ -42,9 +35,6 @@ export const Field = function Field({
   );
 };
 
-/**
- * A text input. The `invalid` flag adds the error styling.
- */
 export const Input = forwardRef(function Input(
   { invalid = false, className = "", icon, action, ...rest },
   ref,
@@ -78,7 +68,6 @@ export const Input = forwardRef(function Input(
   );
 });
 
-/** A multi-line input styled to match the single-line variant. */
 export const Textarea = forwardRef(function Textarea(
   { invalid = false, className = "", ...rest },
   ref,
