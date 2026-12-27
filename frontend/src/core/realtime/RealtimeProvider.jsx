@@ -1,11 +1,3 @@
-/**
- * The realtime provider.
- *
- * Exposes a small, stable surface for the rest of the application:
- * connection status, presence information, typing notifications and a
- * generic `subscribe(event, handler)` escape hatch for new features.
- */
-
 import { createContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAuth } from "../auth/useAuth.js";
@@ -13,7 +5,6 @@ import { connectSocket, disconnectSocket, getSocket } from "./socketClient.js";
 
 const RealtimeContext = createContext(null);
 
-/** Connection lifecycle exposed to the UI. */
 export const CONNECTION_STATE = Object.freeze({
   IDLE: "idle",
   CONNECTING: "connecting",
@@ -22,9 +13,6 @@ export const CONNECTION_STATE = Object.freeze({
   OFFLINE: "offline",
 });
 
-/**
- * Provide realtime capabilities to the application.
- */
 export function RealtimeProvider({ children }) {
   const { isAuthenticated, user } = useAuth();
 
@@ -35,7 +23,6 @@ export function RealtimeProvider({ children }) {
   const socketRef = useRef(null);
   const handlersRef = useRef(new Map());
 
-  /* ------------------------------------------------------ subscription API */
   const subscribe = useCallback((event, handler) => {
     if (!handlersRef.current.has(event)) handlersRef.current.set(event, new Set());
     handlersRef.current.get(event).add(handler);
@@ -44,7 +31,6 @@ export function RealtimeProvider({ children }) {
     };
   }, []);
 
-  /** Dispatch an event to every registered handler. */
   const emitLocal = useCallback((event, payload) => {
     handlersRef.current.get(event)?.forEach((handler) => {
       try {
@@ -55,7 +41,6 @@ export function RealtimeProvider({ children }) {
     });
   }, []);
 
-  /* ------------------------------------------------------- connection life */
   useEffect(() => {
     if (!isAuthenticated) {
       disconnectSocket();
@@ -105,7 +90,6 @@ export function RealtimeProvider({ children }) {
     };
   }, [isAuthenticated, emitLocal]);
 
-  /* --------------------------------------------------- presence + fan-out */
   useEffect(() => {
     const socket = socketRef.current;
     if (!socket || !isAuthenticated) return undefined;
@@ -148,15 +132,10 @@ export function RealtimeProvider({ children }) {
     };
   }, [isAuthenticated, emitLocal]);
 
-  /* ------------------------------------------- server event fan-out ------- */
   useEffect(() => {
     const socket = socketRef.current;
     if (!socket || !isAuthenticated) return undefined;
 
-    /**
-     * Events the server pushes to a user room. They are re-emitted through the
-     * local `subscribe` bus so feature code never touches the socket directly.
-     */
     const serverEvents = [
       "new_message",
       "message_notification",
@@ -190,7 +169,6 @@ export function RealtimeProvider({ children }) {
     };
   }, [isAuthenticated, emitLocal]);
 
-  /* ------------------------------------------------------------- presence */
   const isOnline = useCallback(
     (userId) => {
       if (!userId) return false;

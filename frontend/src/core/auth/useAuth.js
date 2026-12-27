@@ -1,8 +1,3 @@
-/**
- * Access hook for the authentication context.
- *
- * @returns {import('./AuthProvider.jsx').AuthContextValue}
- */
 import { useContext } from "react";
 import { AuthContext } from "./AuthProvider.jsx";
 

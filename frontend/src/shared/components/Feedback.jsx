@@ -1,10 +1,5 @@
-/**
- * Small presentational primitives: spinner, empty state, skeleton and logo.
- */
-
 import { FiInbox } from "react-icons/fi";
 
-/** A loading indicator. */
 export function Spinner({ size = "md", inverse = false, label = "Loading" }) {
   const sizeClass = size === "sm" ? "spinner--sm" : "";
   const inverseClass = inverse ? "spinner--inverse" : "";
@@ -17,9 +12,6 @@ export function Spinner({ size = "md", inverse = false, label = "Loading" }) {
   );
 }
 
-/**
- * An empty state with an icon, a heading and an optional action.
- */
 export function EmptyState({ icon, title, message, action, compact = false }) {
   return (
     <div className="empty" style={compact ? { padding: "var(--space-6)" } : undefined}>
@@ -33,7 +25,6 @@ export function EmptyState({ icon, title, message, action, compact = false }) {
   );
 }
 
-/** A shimmering placeholder block. */
 export function Skeleton({ width = "100%", height = 12, radius, circle = false, className = "" }) {
   const style = {
     width,
@@ -50,7 +41,6 @@ export function Skeleton({ width = "100%", height = 12, radius, circle = false, 
   );
 }
 
-/** The product mark used in the rail, the auth page and the tab title. */
 export function Logo({ size = 22, withWordmark = false, wordmark = "Talish Talks" }) {
   return (
     <span className="brand-lockup">

@@ -1,7 +1,3 @@
-/**
- * ConversationRow - a single entry in the conversation list.
- */
-
 import { FiBellOff, FiVolumeX } from "react-icons/fi";
 
 import { PinIcon } from "../../../shared/components/icons.jsx";
@@ -10,15 +6,6 @@ import { relativeTime } from "../../../core/utils/date.js";
 import { messagePreview } from "../../../core/utils/text.js";
 import Avatar from "../../../shared/components/Avatar.jsx";
 
-/**
- * @param {object} props
- * @param {object} props.chat The conversation summary from the API.
- * @param {boolean} props.active Whether this conversation is open.
- * @param {string} props.viewerId
- * @param {boolean} props.online Whether the other participant is online.
- * @param {boolean} props.typing Whether the other participant is typing.
- * @param {() => void} props.onSelect
- */
 export default function ConversationRow({
   chat,
   active = false,

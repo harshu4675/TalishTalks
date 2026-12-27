@@ -1,15 +1,8 @@
-/**
- * NotFoundPage - shown for unknown routes.
- */
-
 import { FiCompass } from "react-icons/fi";
 import { Link } from "react-router-dom";
 
 import { Logo } from "../../../shared/components/Feedback.jsx";
 
-/**
- * A friendly 404 screen.
- */
 export default function NotFoundPage() {
   return (
     <main className="auth-canvas">

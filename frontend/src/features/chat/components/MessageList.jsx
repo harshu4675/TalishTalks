@@ -1,31 +1,19 @@
-/**
- * MessageList - the scrollable conversation history.
- */
-
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FiArrowDown, FiMessageSquare } from "react-icons/fi";
 
 import { formatDaySeparator, groupByDay } from "../../../core/utils/date.js";
+import Avatar from "../../../shared/components/Avatar.jsx";
 import { Button } from "../../../shared/components/index.js";
-import { EmptyState, Skeleton } from "../../../shared/components/Feedback.jsx";
+import { EmptyState, Skeleton, Spinner } from "../../../shared/components/Feedback.jsx";
 import MessageBubble from "./MessageBubble.jsx";
 
-/**
- * @param {object} props
- * @param {object[]} props.messages
- * @param {string} props.viewerId
- * @param {boolean} props.loading
- * @param {boolean} props.hasMore
- * @param {() => void} props.onLoadMore
- * @param {(message: object) => void} props.onReply
- * @param {(message: object) => void} props.onEdit
- * @param {(message: object, scope: string) => void} props.onDelete
- */
 export default function MessageList({
   messages,
   viewerId,
   loading = false,
   hasMore = false,
+  typing = false,
+  typingUser = null,
   onLoadMore,
   onReply,
   onEdit,
@@ -35,7 +23,6 @@ export default function MessageList({
   const bottomRef = useRef(null);
   const [atBottom, setAtBottom] = useState(true);
 
-  // Keep the view pinned to the newest message as the thread grows.
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
@@ -43,7 +30,7 @@ export default function MessageList({
     if (distance < 160) {
       bottomRef.current?.scrollIntoView({ block: "end" });
     }
-  }, [messages.length]);
+  }, [messages.length, typing]);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -62,12 +49,40 @@ export default function MessageList({
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   };
 
+  const typingRow = typing ? (
+    <div className="typing-row" aria-live="polite">
+      <span className="message__avatar-slot">
+        {typingUser ? (
+          <Avatar src={typingUser.avatar} name={typingUser.fullName} size="sm" />
+        ) : null}
+      </span>
+      <span className="typing">
+        <span className="typing__dot" />
+        <span className="typing__dot" />
+        <span className="typing__dot" />
+        <span className="sr-only">{typingUser?.fullName ?`${typingUser.fullName} is typing` : "Someone is typing"}</span>
+      </span>
+    </div>
+  ) : null;
+
   if (loading && messages.length === 0) {
     return (
       <div className="thread__scroller">
-        <div className="thread__inner" style={{ gap: "var(--space-3)" }}>
+        <div className="thread__inner" style={{ gap: "var(--space-3)" }} aria-label="Loading messages">
           {[0, 1, 2, 3].map((index) => (
-            <Skeleton key={index} width={index % 2 ? "45%" : "60%"} height={44} radius="var(--radius-lg)" />
+            <div
+              key={index}
+              style={{
+                display: "flex",
+                gap: "var(--space-2)",
+                alignItems: "flex-end",
+                alignSelf: index % 2 ? "flex-end" : "flex-start",
+                maxWidth: "78%",
+              }}
+            >
+              {index % 2 === 0 ? <Skeleton width={32} height={32} circle /> : null}
+              <Skeleton width={index % 2 ? 120 : 170} height={44} radius="var(--radius-lg)" />
+            </div>
           ))}
         </div>
       </div>
@@ -82,6 +97,7 @@ export default function MessageList({
           title="No messages yet"
           message="Say hello - your first message starts the conversation."
         />
+        {typingRow ? <div className="thread__inner">{typingRow}</div> : null}
       </div>
     );
   }
@@ -91,9 +107,13 @@ export default function MessageList({
       <div className="thread__inner">
         {hasMore ? (
           <div style={{ display: "grid", placeItems: "center", padding: "var(--space-3) 0" }}>
-            <Button variant="ghost" size="sm" onClick={onLoadMore}>
+            <Button variant="ghost" size="sm" onClick={onLoadMore} loading={loading} disabled={loading}>
               Load earlier messages
             </Button>
+          </div>
+        ) : loading ? (
+          <div style={{ display: "grid", placeItems: "center", padding: "var(--space-3) 0" }}>
+            <Spinner size="sm" label="Loading earlier messages" />
           </div>
         ) : null}
 
@@ -112,7 +132,7 @@ export default function MessageList({
 
               return (
                 <MessageBubble
-                  key={message._id}
+                  key={message.clientId || message._id}
                   message={message}
                   outgoing={outgoing}
                   grouped={grouped}
@@ -125,6 +145,8 @@ export default function MessageList({
             })}
           </div>
         ))}
+
+        {typingRow}
 
         <div ref={bottomRef} />
       </div>

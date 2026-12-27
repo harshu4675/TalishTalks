@@ -1,11 +1,3 @@
-/**
- * Friends state management.
- *
- * Owns the friend list, the incoming and outgoing friend requests, and the
- * user directory search. Realtime friend events are folded into the same
- * state so the UI never has to poll.
- */
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { friendApi, userApi } from "../../../core/api/endpoints.js";
@@ -14,7 +6,6 @@ import { useRealtime } from "../../../core/realtime/useRealtime.js";
 import { useToast } from "../../../shared/components/useToast.js";
 import { FriendsContext } from "./friendsContext.js";
 
-/** Provide friends and directory state to the application. */
 export function FriendsProvider({ children }) {
   const { user } = useAuth();
   const { subscribe } = useRealtime();
@@ -29,7 +20,6 @@ export function FriendsProvider({ children }) {
 
   const viewerId = user?._id;
 
-  /* ------------------------------------------------------------------ load */
   const refresh = useCallback(async () => {
     if (!viewerId) return;
     setIsLoading(true);
@@ -52,7 +42,6 @@ export function FriendsProvider({ children }) {
     refresh();
   }, [refresh]);
 
-  /* --------------------------------------------------------------- actions */
   const sendRequest = useCallback(
     async (username) => {
       const data = await friendApi.sendRequest(username);
@@ -93,7 +82,6 @@ export function FriendsProvider({ children }) {
     [refresh, toast],
   );
 
-  /* --------------------------------------------------------------- search */
   const searchUsers = useCallback(async (query) => {
     const trimmed = (query || "").trim();
     if (trimmed.length < 2) {
@@ -114,20 +102,19 @@ export function FriendsProvider({ children }) {
     }
   }, [toast]);
 
-  /* ------------------------------------------------------------- realtime */
   useEffect(() => {
     const unsubscribes = [];
 
     unsubscribes.push(
       subscribe("friend_request_received", ({ sender, message }) => {
-        toast.info("New friend request", message || `${sender?.fullName} wants to connect.`);
+        toast.info("New friend request", message ||`${sender?.fullName} wants to connect.`);
         refresh();
       }),
     );
 
     unsubscribes.push(
       subscribe("friend_request_accepted", ({ friend, message }) => {
-        toast.success("Request accepted", message || `You are now friends with ${friend?.fullName}.`);
+        toast.success("Request accepted", message ||`You are now friends with ${friend?.fullName}.`);
         refresh();
       }),
     );
@@ -159,7 +146,6 @@ export function FriendsProvider({ children }) {
     return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, [subscribe, refresh, toast]);
 
-  /* -------------------------------------------------------------- derived */
   const friendIds = useMemo(
     () => new Set(friends.map((friend) => String(friend._id))),
     [friends],
@@ -175,7 +161,6 @@ export function FriendsProvider({ children }) {
     [requests.sent],
   );
 
-  /** The relationship between the viewer and a directory result. */
   const relationshipWith = useCallback(
     (targetId) => {
       const id = String(targetId);

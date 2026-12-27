@@ -1,10 +1,3 @@
-/**
- * ContactsPage - friends, requests and the people directory.
- *
- * The page is organised around three tabs so the same navigation chrome
- * serves every social need.
- */
-
 import { useEffect, useState } from "react";
 import {
   FiCheck,
@@ -34,9 +27,6 @@ const TABS = [
   { id: "discover", label: "Discover" },
 ];
 
-/**
- * The contacts screen.
- */
 export default function ContactsPage() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -64,7 +54,6 @@ export default function ContactsPage() {
   const [busyId, setBusyId] = useState(null);
   const debouncedQuery = useDebouncedValue(query.trim(), 350);
 
-  /* Run the directory search as the user types. */
   useEffect(() => {
     if (tab !== "discover") return;
     searchUsers(debouncedQuery);

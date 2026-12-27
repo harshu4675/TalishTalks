@@ -39,7 +39,6 @@ const parseUpload = (req, res) => new Promise((resolve, reject) => {
   upload.single("media")(req, res, (error) => error ? reject(error) : resolve());
 });
 
-// Buffer locally, then upload with explicit teardown. Never leave a remote asset after an aborted request.
 const uploadBuffer = (req, file) => new Promise((resolve, reject) => {
   const video = file.mimetype.startsWith("video/");
   let settled = false;
@@ -57,7 +56,7 @@ const uploadBuffer = (req, file) => new Promise((resolve, reject) => {
   const abort = () => { stream?.destroy(); finish(new Error("Upload cancelled")); };
   const timeout = setTimeout(() => { stream?.destroy(); finish(new Error("Media upload timed out")); }, 90000);
   stream = cloudinary.uploader.upload_stream({
-    folder: `talish-talks/${video ? "videos" : "images"}`,
+    folder:`talish-talks/${video ? "videos" : "images"}`,
     resource_type: video ? "video" : "image",
     allowed_formats: video ? ["mp4", "webm", "mov", "avi"] : ["jpg", "jpeg", "png", "webp", "gif"],
     transformation: video ? [{ quality: "auto" }] : [{ quality: "auto:good", fetch_format: "auto", width: 1920, height: 1920, crop: "limit" }],

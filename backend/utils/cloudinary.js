@@ -7,11 +7,6 @@ cloudinary.config({
   secure: true,
 });
 
-/**
- * Delete media from Cloudinary
- * @param {string} publicId - Cloudinary public_id
- * @param {string} resourceType - 'image' or 'video'
- */
 const deleteFromCloudinary = async (publicId, resourceType = "image") => {
   try {
     if (!publicId) return null;

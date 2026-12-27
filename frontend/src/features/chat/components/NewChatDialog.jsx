@@ -1,7 +1,3 @@
-/**
- * NewChatDialog - pick a friend and open a conversation with them.
- */
-
 import { useMemo, useState } from "react";
 import { FiMessageSquare, FiSearch } from "react-icons/fi";
 
@@ -14,12 +10,6 @@ import { Input } from "../../../shared/components/Field.jsx";
 import Modal from "../../../shared/components/Modal.jsx";
 import { useToast } from "../../../shared/components/useToast.js";
 
-/**
- * @param {object} props
- * @param {boolean} props.open
- * @param {() => void} props.onClose
- * @param {(chat: object) => void} props.onCreated Called with the new chat.
- */
 export default function NewChatDialog({ open, onClose, onCreated }) {
   const { friends, isLoading } = useFriends();
   const { startChatWith } = useChats();

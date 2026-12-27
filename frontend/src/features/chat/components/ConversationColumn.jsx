@@ -1,12 +1,5 @@
-/**
- * ConversationColumn - the middle column of the application shell.
- *
- * Holds the search field, the filter chips, the conversation list and the
- * "new conversation" action.
- */
-
-import { useMemo, useState } from "react";
-import { FiEdit3, FiMessageSquare, FiSearch } from "react-icons/fi";
+import { useMemo, useRef, useState } from "react";
+import { FiMessageSquare, FiSearch } from "react-icons/fi";
 
 import { useDebouncedValue } from "../../../core/hooks/useDebouncedValue.js";
 import { useAuth } from "../../../core/auth/useAuth.js";
@@ -25,12 +18,6 @@ const FILTERS = [
   { id: "friends", label: "Friends" },
 ];
 
-/**
- * @param {object} props
- * @param {string|null} props.activeChatId
- * @param {(chatId: string) => void} props.onSelectChat
- * @param {() => void} props.onNewChat
- */
 export default function ConversationColumn({ activeChatId, onSelectChat, onNewChat }) {
   const { user } = useAuth();
   const { chats, loading, typing, isOnline } = useChats();
@@ -38,6 +25,7 @@ export default function ConversationColumn({ activeChatId, onSelectChat, onNewCh
 
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
+  const searchRef = useRef(null);
   const debouncedQuery = useDebouncedValue(query.trim().toLowerCase(), 150);
 
   const friendIds = useMemo(() => new Set(friends.map((friend) => String(friend._id))), [friends]);
@@ -70,16 +58,17 @@ export default function ConversationColumn({ activeChatId, onSelectChat, onNewCh
           variant="soft"
           size="sm"
           iconOnly
-          onClick={onNewChat}
-          aria-label="Start a new conversation"
-          title="New conversation"
+          onClick={() => searchRef.current?.focus()}
+          aria-label="Search conversations"
+          title="Search conversations"
         >
-          <FiEdit3 size={17} />
+          <FiSearch size={17} />
         </Button>
       </header>
 
       <div className="column__search">
         <Input
+          ref={searchRef}
           type="search"
           placeholder="Search conversations"
           value={query}

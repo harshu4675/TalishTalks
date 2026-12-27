@@ -1,10 +1,3 @@
-/**
- * SignUpForm - the registration form.
- *
- * The form validates locally, checks the username against the server as it is
- * typed, and surfaces the server's own messages when a submission is rejected.
- */
-
 import { useEffect, useRef, useState } from "react";
 import { FiAlertCircle, FiAtSign, FiCheckCircle, FiUser } from "react-icons/fi";
 
@@ -16,10 +9,6 @@ import Button from "../../../shared/components/Button.jsx";
 import { Field, Input } from "../../../shared/components/Field.jsx";
 import PasswordField from "./PasswordField.jsx";
 
-/**
- * @param {object} props
- * @param {() => void} props.onSwitchMode Switch to the sign-in form.
- */
 export default function SignUpForm({ onSwitchMode }) {
   const { register, isSubmitting } = useAuth();
 
@@ -36,8 +25,6 @@ export default function SignUpForm({ onSwitchMode }) {
 
   const usernameTimer = useRef(null);
 
-  /* Ask the server whether the username is free, but only once the shopper
-     has typed enough to make the question meaningful. */
   useEffect(() => {
     const handle = (username) => {
       if (usernameTimer.current) clearTimeout(usernameTimer.current);

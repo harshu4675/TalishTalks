@@ -1,8 +1,3 @@
-/**
- * Access hook for the realtime context.
- *
- * @returns {import('./RealtimeProvider.jsx').RealtimeContextValue}
- */
 import { useContext, useEffect, useRef } from "react";
 import { RealtimeContext } from "./RealtimeProvider.jsx";
 
@@ -14,12 +9,6 @@ export const useRealtime = () => {
   return context;
 };
 
-/**
- * Subscribe to a single realtime event for the lifetime of a component.
- *
- * @param {string} event The server event name.
- * @param {(payload: any) => void} handler Called with the server payload.
- */
 export const useRealtimeEvent = (event, handler) => {
   const { subscribe } = useRealtime();
   const handlerRef = useRef(handler);

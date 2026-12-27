@@ -1,7 +1,3 @@
-/**
- * ChatHeader - the identity and actions of the open conversation.
- */
-
 import {
   FiArrowLeft,
   FiBellOff,
@@ -13,16 +9,6 @@ import {
 import { formatLastSeen } from "../../../core/utils/date.js";
 import Avatar from "../../../shared/components/Avatar.jsx";
 
-/**
- * @param {object} props
- * @param {object} props.chat The conversation summary.
- * @param {boolean} props.online
- * @param {boolean} props.typing
- * @param {boolean} props.compact Whether the viewport is narrow.
- * @param {() => void} props.onBack
- * @param {() => void} props.onOpenDetails
- * @param {() => void} props.onOpenSearch
- */
 export default function ChatHeader({
   chat,
   online = false,

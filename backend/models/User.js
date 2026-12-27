@@ -3,7 +3,6 @@ const bcrypt = require("bcryptjs");
 
 const userSchema = new mongoose.Schema(
   {
-    // Full name of the user
     fullName: {
       type: String,
       required: [true, "Full name is required"],
@@ -12,7 +11,6 @@ const userSchema = new mongoose.Schema(
       maxlength: [50, "Name cannot exceed 50 characters"],
     },
 
-    // Unique username for friend system
     username: {
       type: String,
       required: [true, "Username is required"],
@@ -27,7 +25,6 @@ const userSchema = new mongoose.Schema(
       ],
     },
 
-    // Email for authentication
     email: {
       type: String,
       required: [true, "Email is required"],
@@ -40,7 +37,6 @@ const userSchema = new mongoose.Schema(
       ],
     },
 
-    // Hashed password
     password: {
       type: String,
       required: [true, "Password is required"],
@@ -48,31 +44,26 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
-    // Profile picture URL
     avatar: {
       type: String,
       default: "",
     },
-    // Add after avatar field:
     avatarPublicId: {
       type: String,
       default: "",
     },
 
-    // About/Bio text
     about: {
       type: String,
       default: "",
       maxlength: [150, "About cannot exceed 150 characters"],
     },
 
-    // Online/Offline status
     isOnline: {
       type: Boolean,
       default: false,
     },
 
-    // Push notification subscriptions
     pushSubscriptions: [
       {
         endpoint: String,
@@ -85,13 +76,11 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
-    // Last seen timestamp
     lastSeen: {
       type: Date,
       default: Date.now,
     },
 
-    // Friends list - array of user IDs
     friends: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -99,20 +88,17 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
-    // Socket ID for real-time features
     socketId: {
       type: String,
       default: "",
     },
 
-    // Bcrypt hash of the optional chat-lock PIN; never returned by normal queries.
     chatLockPin: {
       type: String,
       default: "",
       select: false,
     },
 
-    // Locked chats array
     lockedChats: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -120,7 +106,6 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
-    //  NEW: Blocked users array
     blockedUsers: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -128,7 +113,6 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
-    //  NEW: Pinned chats (max 3, like WhatsApp)
     pinnedChats: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -136,7 +120,6 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
-    //  NEW: Muted chats (no notifications)
     mutedChats: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -144,7 +127,6 @@ const userSchema = new mongoose.Schema(
       },
     ],
 
-    //  NEW: Chats marked as unread by user (visual flag only)
     markedUnreadChats: [
       {
         type: mongoose.Schema.Types.ObjectId,
@@ -157,7 +139,6 @@ const userSchema = new mongoose.Schema(
   },
 );
 
-// Hash password before saving
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) {
     return next();
@@ -172,14 +153,10 @@ userSchema.pre("save", async function (next) {
   }
 });
 
-// Method to compare password
 userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-// Empty avatars use the local icon fallback; no third-party tracking/request is needed.
-
-//  NEW: Helper method to check if a user is blocked
 userSchema.methods.hasBlocked = function (userId) {
   return this.blockedUsers.some((id) => id.toString() === userId.toString());
 };

@@ -1,9 +1,3 @@
-/**
- * Access hook for the toast queue.
- *
- * Lives in its own module so the provider file only exports components.
- */
-
 import { useContext } from "react";
 
 import { ToastContext } from "./toastContext.js";

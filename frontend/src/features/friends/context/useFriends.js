@@ -1,7 +1,3 @@
-/**
- * Access hook for the friends state.
- */
-
 import { useContext } from "react";
 
 import { FriendsContext } from "./friendsContext.js";

@@ -1,10 +1,3 @@
-/**
- * SettingsPage - application preferences.
- *
- * Sections are deliberately small and independent so new preferences can be
- * added without touching the rest of the page.
- */
-
 import { useEffect, useState } from "react";
 import { FiBell, FiGlobe, FiInfo, FiLogOut, FiShield, FiSmartphone } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
@@ -21,9 +14,6 @@ import ConfirmDialog from "../../../shared/components/ConfirmDialog.jsx";
 import { useToast } from "../../../shared/components/useToast.js";
 import { Skeleton } from "../../../shared/components/Feedback.jsx";
 
-/**
- * The settings screen.
- */
 export default function SettingsPage() {
   const { user, logout } = useAuth();
   const { connectionState, isConnected } = useRealtime();
@@ -146,7 +136,7 @@ export default function SettingsPage() {
     try {
       await userApi.unblock(blockedUser._id);
       setBlockedUsers((current) => current.filter((entry) => entry._id !== blockedUser._id));
-      toast.success("Unblocked", `${blockedUser.fullName} can message you again.`);
+      toast.success("Unblocked",`${blockedUser.fullName} can message you again.`);
     } catch (error) {
       toast.error("Could not unblock", error.message);
     } finally {
@@ -330,9 +320,6 @@ export default function SettingsPage() {
   );
 }
 
-/**
- * Convert a base64url VAPID key into the Uint8Array the browser expects.
- */
 function urlBase64ToUint8Array(base64String) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");

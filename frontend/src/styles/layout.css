@@ -1,10 +1,3 @@
-/*
- * Talish Talks - application layout
- * ---------------------------------------------------------------------------
- * The three-column messaging shell (rail / conversation list / thread),
- * the top bar, the authentication canvas and the responsive breakpoints.
- */
-
 .app-shell {
   display: grid;
   grid-template-columns: var(--rail-width) var(--column-width) minmax(0, 1fr);
@@ -14,7 +7,6 @@
   background: var(--surface-canvas);
 }
 
-/* ================================================================== rail == */
 .rail {
   display: flex;
   flex-direction: column;
@@ -112,7 +104,6 @@
   border-color: var(--brand-400);
 }
 
-/* ========================================================== conversation == */
 .column {
   display: flex;
   flex-direction: column;
@@ -172,7 +163,6 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-/* ================================================================ panel === */
 .panel {
   display: flex;
   flex-direction: column;
@@ -234,7 +224,6 @@
   padding: var(--space-8);
 }
 
-/* ========================================================= conversation === */
 .conversation-list {
   display: flex;
   flex-direction: column;
@@ -314,7 +303,6 @@
   gap: var(--space-1);
 }
 
-/* =============================================================== thread === */
 .thread {
   display: flex;
   flex-direction: column;
@@ -367,12 +355,13 @@
   margin: 0 auto;
 }
 
-/* =============================================================== message == */
 .message {
   display: flex;
+  align-self: flex-start;
   gap: var(--space-2);
   max-width: 78%;
   margin-top: var(--space-1);
+  animation: message-in var(--duration-fast) var(--ease-out);
 }
 
 .message--outgoing {
@@ -419,6 +408,7 @@
 
 .message__media {
   display: block;
+  min-height: 120px;
   margin: calc(var(--space-2) * -1) calc(var(--space-3) * -1) var(--space-2);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -427,7 +417,9 @@
 
 .message__media img,
 .message__media video {
+  display: block;
   width: 100%;
+  height: auto;
   max-width: 320px;
   max-height: 380px;
   object-fit: cover;
@@ -490,11 +482,18 @@
 
 .message__actions {
   display: flex;
+  flex: 0 0 58px;
+  width: 58px;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   align-self: center;
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.message__actions--spacer {
+  visibility: hidden;
 }
 
 .message:hover .message__actions,
@@ -524,7 +523,13 @@
   border-color: var(--danger-500);
 }
 
-/* ============================================================== typing === */
+.typing-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  animation: typing-in var(--duration-fast) var(--ease-out);
+}
+
 .typing {
   display: inline-flex;
   align-items: center;
@@ -552,7 +557,6 @@
   animation-delay: 0.32s;
 }
 
-/* =========================================================== composer ==== */
 .composer {
   display: flex;
   align-items: flex-end;
@@ -677,7 +681,6 @@
   color: var(--danger-600);
 }
 
-/* ======================================================== auth canvas ==== */
 .auth-canvas {
   position: relative;
   display: grid;
@@ -883,7 +886,6 @@
   color: var(--text-tertiary);
 }
 
-/* ============================================================ page shell == */
 .page {
   min-height: 100dvh;
   background: var(--surface-canvas);
@@ -941,7 +943,6 @@
   color: var(--text-tertiary);
 }
 
-/* ================================================== page with navigation === */
 .app-shell--page {
   grid-template-columns: var(--rail-width) minmax(0, 1fr);
 }
@@ -958,7 +959,6 @@
   width: 100%;
 }
 
-/* ============================================================ page topbar == */
 .page-topbar {
   display: none;
   align-items: center;
@@ -981,7 +981,6 @@
   letter-spacing: var(--tracking-tight);
 }
 
-/* =========================================================== responsive === */
 @media (max-width: 1180px) {
   :root {
     --column-width: 300px;

@@ -1,20 +1,9 @@
-/**
- * ServiceWorkerManager - registers the service worker and reacts to updates.
- *
- * The worker is registered lazily (after the page has loaded) so it never
- * competes with the first paint, and API and Socket.IO traffic is explicitly
- * excluded from caching so a stale response can never break the chat.
- */
-
 import { useEffect, useState } from "react";
 
 import config from "../../../core/config.js";
 import Button from "../../../shared/components/Button.jsx";
 import { useToast } from "../../../shared/components/useToast.js";
 
-/**
- * Registers the worker and surfaces a prompt when a new version is ready.
- */
 export default function ServiceWorkerManager() {
   const toast = useToast();
   const [updateReady, setUpdateReady] = useState(false);
@@ -42,7 +31,7 @@ export default function ServiceWorkerManager() {
           });
         });
       } catch {
-        /* the app works fine without a service worker */
+        return;
       }
     };
 

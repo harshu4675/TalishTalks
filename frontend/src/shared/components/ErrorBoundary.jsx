@@ -1,7 +1,3 @@
-/**
- * ErrorBoundary - catches render-time failures and shows a recoverable screen.
- */
-
 import { Component } from "react";
 
 import Button from "./Button.jsx";

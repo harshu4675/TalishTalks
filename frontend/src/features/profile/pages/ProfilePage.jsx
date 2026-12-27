@@ -1,7 +1,3 @@
-/**
- * ProfilePage - view and edit your own profile.
- */
-
 import { useEffect, useRef, useState } from "react";
 import { FiCamera, FiEdit3, FiLogOut, FiShield } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
@@ -18,9 +14,6 @@ import Button from "../../../shared/components/Button.jsx";
 import { Field, Input, Textarea } from "../../../shared/components/Field.jsx";
 import { useToast } from "../../../shared/components/useToast.js";
 
-/**
- * The profile screen.
- */
 export default function ProfilePage() {
   const { user, updateUser, logout } = useAuth();
   const toast = useToast();

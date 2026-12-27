@@ -35,7 +35,7 @@ const runAutoDelete = async (io) => {
       $pull: { disappearingFor: { user: { $in: userIds } } },
     });
     const updated = await Message.findById(message._id);
-    if (chat.participants.every((id) => updated.deletedFor.some((deleted) => deleted.equals(id)))) {
+    if (updated && chat.participants.every((id) => updated.deletedFor.some((deleted) => deleted.equals(id)))) {
       await Message.deleteOne({ _id: message._id });
       if (message.media?.publicId) await deleteFromCloudinary(message.media.publicId, message.messageType);
     }

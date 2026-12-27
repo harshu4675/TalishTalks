@@ -1,7 +1,3 @@
-/**
- * MessageSearchDialog - search the text of a conversation.
- */
-
 import { useEffect, useState } from "react";
 import { FiSearch } from "react-icons/fi";
 
@@ -13,12 +9,6 @@ import { Input } from "../../../shared/components/Field.jsx";
 import Modal from "../../../shared/components/Modal.jsx";
 import { useToast } from "../../../shared/components/useToast.js";
 
-/**
- * @param {object} props
- * @param {boolean} props.open
- * @param {object} props.chat
- * @param {() => void} props.onClose
- */
 export default function MessageSearchDialog({ open, chat, onClose }) {
   const toast = useToast();
 

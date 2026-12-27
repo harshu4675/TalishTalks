@@ -1,14 +1,5 @@
-/**
- * Close a floating element when the user interacts outside of it.
- */
-
 import { useEffect } from "react";
 
-/**
- * @param {import('react').RefObject<HTMLElement>} ref The element to watch.
- * @param {(event: MouseEvent | TouchEvent) => void} handler Called on outside interaction.
- * @param {boolean} [enabled] Set to false to temporarily disable the behaviour.
- */
 export const useOnClickOutside = (ref, handler, enabled = true) => {
   useEffect(() => {
     if (!enabled) return undefined;

@@ -1,7 +1,3 @@
-/**
- * Access hook for the chat state.
- */
-
 import { useContext } from "react";
 
 import { ChatContext } from "./chatContext.js";
